@@ -46,10 +46,13 @@
   </div>
 
   <div id="adminView" class="hidden p-6 max-w-7xl mx-auto w-full">
-     <div class="flex justify-between items-center mb-10">
+     <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
         <h2 class="text-4xl font-black text-white italic">لوحة الإدارة</h2>
-        <div class="flex gap-4">
-           <button onclick="resetAllScores()" class="bg-rose-600 px-6 py-3 rounded-xl text-white font-bold">تصفير النتائج</button>
+        <div class="flex flex-wrap justify-center gap-4">
+           <button onclick="masterReset()" class="bg-rose-700 hover:bg-rose-800 px-6 py-3 rounded-xl text-white font-bold flex items-center gap-2 shadow-lg transition">
+              <i data-lucide="alert-triangle" size="20"></i> حذف وتصفير كافة البيانات
+           </button>
+           <button onclick="resetAllScores()" class="bg-slate-700 px-6 py-3 rounded-xl text-white font-bold">تصفير النتائج فقط</button>
            <button onclick="switchView('mainMenu')" class="bg-slate-800 px-8 py-3 rounded-xl text-white font-bold flex items-center gap-2">رجوع <i data-lucide="chevron-left"></i></button>
         </div>
      </div>
@@ -57,15 +60,15 @@
      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 text-right">
         <div class="glass p-6 space-y-6 h-fit">
            <section>
-              <h3 class="font-bold text-indigo-400 mb-4 text-lg text-right">إضافة متسابق</h3>
+              <h3 class="font-bold text-indigo-400 mb-4 text-lg">إضافة متسابق</h3>
               <input type="text" id="newPName" placeholder="اسم الطالب" class="w-full p-4 bg-slate-900 rounded-xl mb-4 text-white outline-none border border-white/10 text-right">
               <input type="text" id="newPImgUrl" placeholder="رابط الصورة" class="w-full p-4 bg-slate-900 rounded-xl mb-4 text-white outline-none border border-white/10 text-right">
-              <button onclick="addParticipant()" class="w-full bg-indigo-600 py-4 rounded-xl font-black text-white">إضافة</button>
+              <button onclick="addParticipant()" class="w-full bg-indigo-600 py-4 rounded-xl font-black text-white shadow-lg">إضافة متسابق جديد</button>
            </section>
            
            <section class="pt-6 border-t border-slate-700">
-              <h3 class="font-bold text-amber-400 mb-4 text-lg text-right">أكواد الحكام</h3>
-              <button onclick="generateJudgeCode()" class="w-full border-2 border-dashed border-amber-500 text-amber-500 py-3 rounded-xl mb-4 font-bold">+ كود جديد</button>
+              <h3 class="font-bold text-amber-400 mb-4 text-lg">أكواد الحكام</h3>
+              <button onclick="generateJudgeCode()" class="w-full border-2 border-dashed border-amber-500 text-amber-500 py-3 rounded-xl mb-4 font-bold">+ توليد كود جديد</button>
               <div id="judgeCodesList" class="flex flex-wrap gap-2"></div>
            </section>
         </div>
@@ -80,11 +83,10 @@
     <div class="flex justify-between items-center mb-8 px-4">
       <div class="flex items-center gap-6">
           <div class="w-4 h-12 bg-amber-500 rounded-full shadow-[0_0_20px_rgba(245,158,11,0.5)]"></div>
-          <h2 class="text-4xl md:text-5xl font-black text-white italic tracking-tighter">ترتيب مراكز المتسابقين</h2>
+          <h2 class="text-4xl md:text-5xl font-black text-white italic tracking-tighter text-right">ترتيب مراكز المتسابقين</h2>
       </div>
       <button onclick="switchView('mainMenu')" class="bg-white/10 px-10 py-4 rounded-full text-white font-bold text-xl hover:bg-white/20 transition">خروج</button>
     </div>
-    
     <div id="leaderboardFull" class="max-w-5xl mx-auto w-full space-y-6 pb-20"></div>
   </div>
 
@@ -99,9 +101,9 @@
   <div id="loginModal" class="hidden fixed inset-0 bg-black/95 flex items-center justify-center p-4 z-[200]">
     <div class="glass p-12 w-full max-w-md text-center">
       <h3 class="text-4xl font-black mb-10 text-white italic text-center">دخول</h3>
-      <input type="password" id="passInput" class="w-full p-8 bg-slate-900 rounded-3xl mb-8 text-center text-6xl text-white outline-none ring-4 ring-indigo-500 font-black">
+      <input type="password" id="passInput" class="w-full p-8 bg-slate-900 rounded-3xl mb-8 text-center text-6xl text-white outline-none ring-4 ring-indigo-500 font-black" placeholder="****">
       <div class="flex flex-col gap-4">
-        <button onclick="attemptLogin()" class="w-full bg-indigo-600 py-6 rounded-2xl font-black text-2xl text-white text-center">تأكيد</button>
+        <button onclick="attemptLogin()" class="w-full bg-indigo-600 py-6 rounded-2xl font-black text-2xl text-white text-center">تأكيد الدخول</button>
         <button onclick="closeLogin()" class="text-slate-400 text-center">إلغاء</button>
       </div>
     </div>
@@ -146,8 +148,18 @@
     push(ref(db, 'judgeCodes'), code);
   };
 
+  // الحذف الشامل لكل البيانات
+  window.masterReset = () => {
+    if(confirm('تحذير: سيتم حذف جميع المتسابقين، الأكواد، والنتائج نهائياً. هل أنت متأكد؟')) {
+       set(ref(db, '/'), {
+          participants: {},
+          judgeCodes: {}
+       }).then(() => alert('تم تصفير قاعدة البيانات بالكامل'));
+    }
+  };
+
   window.resetAllScores = () => {
-    if(confirm('تصفير كل الدرجات؟')) {
+    if(confirm('تصفير كل الدرجات الحالية فقط؟')) {
       participants.forEach(p => {
         update(ref(db, `participants/${p.id}`), {
           votersCount: 0,
@@ -173,7 +185,8 @@
 
   window.attemptLogin = () => {
     const val = document.getElementById('passInput').value;
-    if(loginTypeScope === 'admin' && val === '1234') { switchView('adminView'); closeLogin(); }
+    // تم تغيير الرقم السري إلى 1415
+    if(loginTypeScope === 'admin' && val === '1415') { switchView('adminView'); closeLogin(); }
     else if(loginTypeScope === 'judge' && judgeCodes.includes(val)) { 
       currentMode='judgeScores'; document.getElementById('votingTitle').innerText='تقييم الحكام'; switchView('votingView'); closeLogin(); 
     } else alert('الرمز غير صحيح');
@@ -196,7 +209,7 @@
         'publicScoresSum/voice': (p.publicScoresSum?.voice || 0) + scores.voice,
         'publicScoresSum/imitation': (p.publicScoresSum?.imitation || 0) + scores.imitation,
         'votersCount': (p.votersCount || 0) + 1
-      }).then(() => { localStorage.setItem('voted_v43_'+id, 'true'); updateUI(); });
+      }).then(() => { localStorage.setItem('voted_v44_'+id, 'true'); updateUI(); });
     }
   };
 
@@ -220,7 +233,7 @@
     if(adminList) adminList.innerHTML = participants.map(p => `
       <div class="flex items-center gap-4 p-4 glass border-r-8 ${p.isVisible?'border-emerald-500':'border-transparent'}">
         <img src="${p.image}" class="admin-p-img">
-        <div class="flex-1 font-bold text-lg text-right">${p.name}</div>
+        <div class="flex-1 font-bold text-lg text-right text-white">${p.name}</div>
         <div class="text-sm bg-slate-800 px-3 py-1 rounded">👥 ${p.votersCount || 0}</div>
         <button onclick="toggleVisibility('${p.id}')" class="px-5 py-2 rounded-xl text-sm font-bold ${p.isVisible?'bg-emerald-600 text-white':'bg-slate-700 text-slate-300'}">${p.isVisible?'مفعّل':'تفعيل'}</button>
         <button onclick="deleteP('${p.id}')" class="text-rose-500 p-2"><i data-lucide="trash-2"></i></button>
@@ -233,7 +246,7 @@
     if(grid) {
       const list = (currentMode === 'judgeScores') ? participants : participants.filter(p => p.isVisible);
       grid.innerHTML = list.map(p => {
-        const hasVoted = localStorage.getItem('voted_v43_'+p.id);
+        const hasVoted = localStorage.getItem('voted_v44_'+p.id);
         return `
         <div class="glass p-8 text-center border-t-8 ${hasVoted && currentMode !== 'judgeScores' ? 'opacity-50 border-slate-700' : 'border-indigo-600'}">
           <img src="${p.image}" class="large-p-img mx-auto mb-6">
@@ -251,7 +264,6 @@
       }).join('');
     }
 
-    // تحديث قائمة المراكز في واجهة النتائج
     const fullLeaderboard = document.getElementById('leaderboardFull');
     if(fullLeaderboard) {
       const sorted = [...participants].sort((a,b) => calculateScore(b) - calculateScore(a));
@@ -266,7 +278,7 @@
             <div class="flex items-center gap-6">
                 <div class="text-5xl md:text-7xl font-black italic text-white/20">${i+1}</div>
                 <img src="${p.image}" class="w-20 h-20 md:w-32 md:h-32 object-cover rounded-2xl border-4 border-white/5">
-                <div>
+                <div class="text-right">
                     <div class="text-2xl md:text-4xl font-black text-white mb-2">${p.name}</div>
                     <div class="text-slate-400 font-bold text-lg italic">إجمالي المصوتين: ${p.votersCount || 0}</div>
                 </div>
